@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
-"""Figures (vector PDF) and LaTeX tables for the paper, from results/*.csv.
+"""Figures (vector PDF) and LaTeX tables for the paper, from results/*.csv (or results_m/*.csv).
 
 usage: python3 -I scripts/plots.py <results_dir> <paper_dir>
 """
 import io
 import math
 import os
+import shutil
 import sys
 
 import matplotlib
 
-matplotlib.use("pgf")
+USE_PGF = shutil.which("pdflatex") is not None
+matplotlib.use("pgf" if USE_PGF else "pdf")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
-from matplotlib import font_manager  # noqa: E402
 
 RES, PAPER = sys.argv[1], sys.argv[2]
 FIG = os.path.join(PAPER, "figures")
@@ -21,17 +22,24 @@ TAB = os.path.join(PAPER, "tables")
 os.makedirs(FIG, exist_ok=True)
 os.makedirs(TAB, exist_ok=True)
 
-# Palatino via pdflatex (pgf backend: Type 1 fonts, as in the IEEEtran compsoc text)
+# Palatino via pdflatex when available; native Type-42 Palatino vector PDF fallback otherwise
 plt.rcParams.update({
-    "pgf.texsystem": "pdflatex", "pgf.rcfonts": False,
-    "pgf.preamble": r"\usepackage[T1]{fontenc}\usepackage{mathpazo}",
-    "font.family": "serif", "font.size": 7, "axes.titlesize": 7.5,
+    "font.family": "serif",
+    "font.serif": ["Palatino Linotype", "URW Palladio L", "Palatino", "Book Antiqua", "DejaVu Serif"],
+    "mathtext.fontset": "stix",
+    "font.size": 7, "axes.titlesize": 7.5,
     "axes.labelsize": 7, "legend.fontsize": 6.5, "xtick.labelsize": 6.5, "ytick.labelsize": 6.5,
     "axes.linewidth": 0.5, "grid.linewidth": 0.35, "grid.color": "#d9d8d4",
     "xtick.major.width": 0.5, "ytick.major.width": 0.5, "lines.linewidth": 1.2,
     "lines.markersize": 3.6, "pdf.fonttype": 42, "axes.spines.top": False,
     "axes.spines.right": False, "legend.frameon": False,
 })
+if USE_PGF:
+    plt.rcParams.update({
+        "pgf.texsystem": "pdflatex", "pgf.rcfonts": False,
+        "pgf.preamble": r"\usepackage[T1]{fontenc}\usepackage{mathpazo}",
+    })
+
 # validated categorical palette (fixed order) + markers/dashes as secondary encoding
 PAL = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
 MARK = ["o", "s", "^", "D", "v", "P", "X", "*"]
@@ -42,11 +50,14 @@ MP_QUERY = {"douban_movie": "A-M-D-M-A,M-A-M", "douban_book": "B-A-B,A-B-P-B-A",
             "lastfm": "A-U-A", "aminer": "A-P-A,A-P-A-P-A", "dblp": "A-P-A-P-A", "amazon": "I-V-I",
             "imdb": "A-M-D-M-A,A-M-W-M-A", "pubmed": "G-C-G,G-D-G", "dblp_full": "A-P-A,A-P-A-P-A",
             "foursquare": "U-R-V-R-U"}
-# one or two representative meta-paths per dataset (query figure, effectiveness table)
+# all 12 representative meta-paths (effectiveness table and supplementary query_full figure)
 REP_PAIRS = [("douban_movie", "A-M-D-M-A"), ("douban_book", "A-B-P-B-A"), ("yelp", "B-U-B"),
              ("lastfm", "A-U-A"), ("aminer", "A-P-A"), ("aminer", "A-P-A-P-A"), ("dblp", "A-P-A-P-A"),
              ("amazon", "I-V-I"), ("imdb", "A-M-D-M-A"), ("pubmed", "G-C-G"), ("dblp_full", "A-P-A"),
              ("foursquare", "U-R-V-R-U")]
+# 6 balanced representative pairs for the 1x6 main-paper query figure (2 rating + 2 activity + 2 degree/large)
+QUERY_REP6 = [("douban_movie", "A-M-D-M-A"), ("yelp", "B-U-B"), ("lastfm", "A-U-A"),
+              ("aminer", "A-P-A"), ("dblp_full", "A-P-A"), ("foursquare", "U-R-V-R-U")]
 
 NAMES = {"douban_movie": "Douban Movie", "douban_book": "Douban Book", "yelp": "Yelp",
          "lastfm": "LastFM", "aminer": "AMiner", "dblp": "DBLP-S", "amazon": "Amazon",
@@ -64,11 +75,9 @@ def read(name):
     if not os.path.exists(p):
         print("missing", p)
         return None
-    # older versions of sach_exp wrote the model name "CSH-(k,P)-core" unquoted
-    txt = open(p).read().replace("CSH-(k,P)-core", "CSH-core")
+    txt = open(p, encoding="utf-8").read().replace("CSH-(k,P)-core", "CSH-core")
     df = pd.read_csv(io.StringIO(txt))
     if name == "maint":
-        # fixed row order (sharded runs write the datasets in another order)
         key = {p: i for i, p in enumerate(PAIR_ORDER)}
         rank = [key.get((d, mp), len(key)) for d, mp in zip(df.dataset, df.metapath)]
         df = df.assign(_r=rank).sort_values("_r", kind="stable").drop(columns="_r").reset_index(drop=True)
@@ -111,8 +120,7 @@ def fmt_ms(x):
 
 
 def fmt_sp(x):
-    """Speedup factor (x): 2 significant digits below 10 (2 decimals near 1, so that
-    1.03 and 0.97 are not both printed as 1), integers above."""
+    """Speedup factor (x): 2 significant digits below 10 (2 decimals near 1), integers above."""
     if x is None or (isinstance(x, float) and math.isnan(x)):
         return "--"
     if x >= 10:
@@ -143,7 +151,7 @@ def table_datasets():
            "pubmed": "degree", "dblp_full": "degree", "foursquare": "degree"}
     rows = []
     qmp = {d: set(m.split(",")) for d, m in MP_QUERY.items()}
-    for d in order:
+    for idx, d in enumerate(order):
         s = st[(st.dataset == d) & st.metapath.isin(qmp.get(d, set()))]
         if s.empty:
             continue
@@ -151,7 +159,6 @@ def table_datasets():
         nmp = len(s)
         cen = ce[ce.dataset == d] if ce is not None else None
         for _, r in s.iterrows():
-            cells = []
             if first:
                 c = ""
                 if cen is not None and not cen.empty:
@@ -165,10 +172,12 @@ def table_datasets():
             cells += [r.metapath, human(r.anchors), human(r.E_P), str(int(r.max_core))]
             rows.append(" & ".join(cells) + " \\\\")
             first = False
-        rows.append("\\midrule")
-    if rows and rows[-1] == "\\midrule":
-        rows.pop()
-    with open(os.path.join(TAB, "datasets.tex"), "w") as f:
+        # Retain a single group separator between the 7 public benchmark HINs and 4 ICDE degree HINs
+        if d == "amazon":
+            rows.append("\\midrule")
+        elif idx < len(order) - 1:
+            rows.append("\\addlinespace[1.2pt]")
+    with open(os.path.join(TAB, "datasets.tex"), "w", encoding="utf-8") as f:
         f.write("\n".join(rows) + "\n")
 
 
@@ -178,16 +187,16 @@ def table_build():
     if b is None:
         return
     full = b[b.kcap == -1]
-    cap0 = b[b.kcap == 64]  # for DBLP and Foursquare: K = 64 with the peeling baseline
+    cap0 = b[b.kcap == 64]
     cap = cap0
-    b64 = read("build64")  # K = 64 builds with the final code (sizes, times)
+    b64 = read("build64")
     if b64 is not None:
         cap = b64[b64.kcap == 64].drop_duplicates(["dataset", "metapath"], keep="last")
     rows = []
     for (d, mp), g in b.groupby(["dataset", "metapath"], sort=False):
         f = full[(full.dataset == d) & (full.metapath == mp)]
         c = cap[(cap.dataset == d) & (cap.metapath == mp)]
-        c0 = cap0[(cap0.dataset == d) & (cap0.metapath == mp)]
+        c0 = cap0[(cap.dataset == d) & (cap.metapath == mp)] if cap0.empty else cap0[(cap0.dataset == d) & (cap0.metapath == mp)]
         r = f.iloc[0] if not f.empty else c0.iloc[0]
         peel = r.t_forest_peel
         uf = r.t_forest
@@ -195,7 +204,6 @@ def table_build():
             ps = fmt_num(peel)
             sp = f"{peel / max(uf, 1e-9):.0f}$\\times$" if peel / max(uf, 1e-9) >= 10 else f"{peel / max(uf, 1e-9):.1f}$\\times$"
         else:
-            # not finished: the budget is 300 s (the recorded time is when the timeout was noticed)
             budget = 300.0
             ps = f"$>${budget:.0f}"
             spv = budget / max(uf, 1e-9)
@@ -205,27 +213,23 @@ def table_build():
         rows.append(((d, mp), " & ".join([nm(d), mp, kfull, fmt_num(r.t_total), fmt_num(uf), ps, sp,
                                           fmt_num(cc.t_total), fmt_num(cc.hsci_MB), fmt_num(cc.hscci_MB),
                                           fmt_num(cc.EP_MB)]) + " \\\\"))
-    # full table (supplementary material) and the representative meta-paths (main paper)
-    with open(os.path.join(TAB, "build.tex"), "w") as f:
+    with open(os.path.join(TAB, "build.tex"), "w", encoding="utf-8") as f:
         f.write("\n".join(r for _, r in rows) + "\n")
     byp = dict(rows)
-    with open(os.path.join(TAB, "build_rep.tex"), "w") as f:
+    with open(os.path.join(TAB, "build_rep.tex"), "w", encoding="utf-8") as f:
         f.write("\n".join(byp[p] for p in REP_PAIRS if p in byp) + "\n")
 
 
 # ----------------------------------------------------------------- query figure
-def fig_query():
-    q = read("query")
-    if q is None:
-        return
+def _render_query_fig(q, pair_list, out_pdf, fig_height, top_rect):
     have = set(zip(q.dataset, q.metapath))
-    pairs = [p for p in REP_PAIRS if p in have]
+    pairs = [p for p in pair_list if p in have]
     if not pairs:
-        pairs = [p for p in dict.fromkeys(zip(q.dataset, q.metapath)) if not p[0].endswith("]")][:12]
+        return
     n = len(pairs)
     cols = 6
     rows = math.ceil(n / cols)
-    fig, axes = plt.subplots(rows, cols, figsize=(7.16, 1.45 * rows + 0.1), squeeze=False)
+    fig, axes = plt.subplots(rows, cols, figsize=(7.16, fig_height), squeeze=False)
     methods = [("HSCI_ms", "HSCI"), ("HSCCI_F_ms", "HSCCI"), ("HSCCI_M_ms", "HSCCI (mat.)"),
                ("HSCQ_ms", "HSCQ"), ("HSCAQ_ms", "HSCAQ"), ("Basic_ms", "Basic")]
     for i, (d, mp) in enumerate(pairs):
@@ -251,9 +255,21 @@ def fig_query():
         axes[i // cols][i % cols].axis("off")
     h, l = axes[0][0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=6, bbox_to_anchor=(0.5, 1.0))
-    fig.tight_layout(rect=(0, 0, 1, 0.92), pad=0.3, w_pad=0.3, h_pad=0.5)
-    fig.savefig(os.path.join(FIG, "query.pdf"))
+    fig.tight_layout(rect=(0, 0, 1, top_rect), pad=0.25, w_pad=0.3, h_pad=0.45)
+    fig.savefig(out_pdf)
     plt.close(fig)
+
+
+def fig_query():
+    q = read("query")
+    if q is None:
+        return
+    # 1x6 representative figure for the 14p main paper
+    _render_query_fig(q, QUERY_REP6, os.path.join(FIG, "query.pdf"), fig_height=1.52, top_rect=0.88)
+    # 2x6 all-12-pairs figure for the supplementary material (keep existing pgf PDF if pdflatex absent)
+    full_path = os.path.join(FIG, "query_full.pdf")
+    if USE_PGF or not os.path.exists(full_path):
+        _render_query_fig(q, REP_PAIRS, full_path, fig_height=3.00, top_rect=0.92)
 
 
 # -------------------------------------------------------------- effect table
@@ -275,13 +291,14 @@ def table_effect():
             for r in (10, 100):
                 t = gk[gk.model == f"TopR-IC(r={r})-coverage"]
                 cov[r] = t.avg_size.iloc[0] if not t.empty else float("nan")
-            rows.append(" & ".join([nm(d), mp, str(k), fmt_num(h.avg_size), fmt_num(c.avg_size),
+            # Constant k=8 column omitted (stated in Table 3 caption)
+            rows.append(" & ".join([nm(d), mp, fmt_num(h.avg_size), fmt_num(c.avg_size),
                                     fmt_num(h.avg_min_w), fmt_num(c.avg_min_w),
                                     fmt_num(h.avg_median_w), fmt_num(c.avg_median_w),
                                     f"{100 * h.avg_frac_above_global_median:.0f}",
                                     f"{100 * c.avg_frac_above_global_median:.0f}",
                                     f"{100 * cov[10]:.0f}", f"{100 * cov[100]:.0f}"]) + " \\\\")
-    with open(os.path.join(TAB, "effect.tex"), "w") as f:
+    with open(os.path.join(TAB, "effect.tex"), "w", encoding="utf-8") as f:
         f.write("\n".join(rows) + "\n")
 
 
@@ -298,7 +315,8 @@ def fig_maint(pairs):
     pairs = [p for p in pairs if not m[(m.dataset == p[0]) & (m.metapath == p[1])].empty]
     if not pairs:
         return
-    fig, axes = plt.subplots(len(pairs), len(ops), figsize=(7.16, 1.3 * len(pairs) + 0.25), squeeze=False)
+    height = 2.15 if len(pairs) == 2 else (1.05 * len(pairs) + 0.15)
+    fig, axes = plt.subplots(len(pairs), len(ops), figsize=(7.16, height), sharex=True, squeeze=False)
     for i, (d, mp) in enumerate(pairs):
         for j, op in enumerate(ops):
             ax = axes[i][j]
@@ -313,16 +331,18 @@ def fig_maint(pairs):
             ax.set_yscale("log")
             ax.set_xticks([1, 10, 100, 1000])
             ax.set_xticklabels(["1", "10", "100", "1K"])
+            ax.tick_params(labelbottom=(i == len(pairs) - 1))
             ax.grid(True, axis="y")
             if i == 0:
-                ax.set_title(opn[op])
+                ax.set_title(opn[op], fontsize=7.2, pad=3)
             if j == 0:
-                ax.set_ylabel(f"{nm(d)} {mp}\nms per batch")
+                ylab = f"{nm(d)}\n{mp}\nms per batch" if len(nm(d) + mp) > 16 else f"{nm(d)} {mp}\nms per batch"
+                ax.set_ylabel(ylab, fontsize=6.3, linespacing=0.95)
             if i == len(pairs) - 1:
                 ax.set_xlabel("batch size")
     h, l = axes[0][0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=5, bbox_to_anchor=(0.5, 1.0))
-    fig.tight_layout(rect=(0, 0, 1, 0.93 if len(pairs) > 1 else 0.88), pad=0.3, w_pad=0.4, h_pad=0.4)
+    fig.tight_layout(rect=(0, 0, 1, 0.91 if len(pairs) > 1 else 0.88), pad=0.25, w_pad=0.35, h_pad=0.22)
     fig.savefig(os.path.join(FIG, "maint.pdf"))
     plt.close(fig)
 
@@ -334,7 +354,6 @@ def table_maint():
     rows = []
     for (d, mp), g in m.groupby(["dataset", "metapath"], sort=False):
         cells = [nm(d), mp]
-        hc = g[(g["mode"] == "inc")].hin_changes_per_batch
         for B in (1, 10, 100, 1000):
             gb = g[(g.ops == "mix") & (g.batch == B)]
             def t(mode):
@@ -343,19 +362,15 @@ def table_maint():
             inc, hs, rb, rc = t("inc"), t("hscci"), t("rebuild"), t("rebuild_c")
             cells += [fmt_ms(inc), fmt_sp(rb / inc if inc > 0 else float("nan")),
                       fmt_ms(hs), fmt_sp(rc / hs if hs > 0 else float("nan"))]
-        # amplification: projected edge changes per HIN update at B=1 (mix). A batch of B updates
-        # (stream updates: an edge, a significance change, or a vertex with its edges) changes
-        # dE_ins + dE_del projected edges; hin_changes_per_batch counts elementary changes instead.
         g1 = g[(g.ops == "mix") & (g.batch == 1) & (g["mode"] == "inc")]
         amp = ((g1.dE_ins + g1.dE_del) / g1.batch).iloc[0] if not g1.empty else float("nan")
         cells.insert(2, fmt_sp(amp))
         rows.append(" & ".join(cells) + " \\\\")
-    with open(os.path.join(TAB, "maint.tex"), "w") as f:
+    with open(os.path.join(TAB, "maint.tex"), "w", encoding="utf-8") as f:
         f.write("\n".join(rows) + "\n")
 
 
 def table_ops():
-    """Per update type at B=1: speedup of maintenance over rebuilding."""
     m = read("maint")
     if m is None:
         return
@@ -367,18 +382,17 @@ def table_ops():
             def t(mode):
                 x = gb[gb["mode"] == mode].avg_batch_ms
                 return float(x.iloc[0]) if not x.empty else float("nan")
-            inc, hs, rb, rc, cp = t("inc"), t("hscci"), t("rebuild"), t("rebuild_c"), t("comp")
+            inc, hs, rb, rc = t("inc"), t("hscci"), t("rebuild"), t("rebuild_c")
             cells += [fmt_num(rb / inc if inc > 0 else float("nan")),
                       fmt_num(rc / hs if hs > 0 else float("nan"))]
         if all(c == "--" for c in cells[2:]):
-            continue  # pairs run with mixed streams only
+            continue
         rows.append(" & ".join(cells) + " \\\\")
-    with open(os.path.join(TAB, "ops.tex"), "w") as f:
+    with open(os.path.join(TAB, "ops.tex"), "w", encoding="utf-8") as f:
         f.write("\n".join(rows) + "\n")
 
 
 def table_cross():
-    """Mixed streams: share of significance numbers changed per batch, and time per phase."""
     m, b = read("maint"), read("build64")
     if m is None or b is None:
         return
@@ -401,7 +415,7 @@ def table_cross():
             for c in ("t_delta_ms", "t_core_ms", "t_sigma_ms", "t_forest_ms"):
                 cells.append(f"{100.0 * float(r[c]) / tot:.0f}")
         rows.append(" & ".join(cells) + " \\\\")
-    with open(os.path.join(TAB, "cross.tex"), "w") as f:
+    with open(os.path.join(TAB, "cross.tex"), "w", encoding="utf-8") as f:
         f.write("\n".join(rows) + "\n")
 
 
@@ -419,7 +433,7 @@ def table_ablation():
                     x = gb[gb["mode"] == mode].avg_batch_ms
                     cells.append(fmt_num(float(x.iloc[0])) if not x.empty else "--")
             rows.append(" & ".join(cells) + " \\\\")
-    with open(os.path.join(TAB, "ablation.tex"), "w") as f:
+    with open(os.path.join(TAB, "ablation.tex"), "w", encoding="utf-8") as f:
         f.write("\n".join(rows) + "\n")
 
 
@@ -451,7 +465,7 @@ def table_dist():
         rows.append("\\midrule")
     if rows and rows[-1] == "\\midrule":
         rows.pop()
-    with open(os.path.join(TAB, "dist.tex"), "w") as f:
+    with open(os.path.join(TAB, "dist.tex"), "w", encoding="utf-8") as f:
         f.write("\n".join(rows) + "\n")
 
 
@@ -469,12 +483,11 @@ def table_stability():
             cells += [fmt_num(l.avg_size), f"{gm.jac_prev.mean():.3f}", f"{l.jac_init:.3f}",
                       f"{100 * gm.frac_changed.mean():.0f}"]
         rows.append(" & ".join(cells) + " \\\\")
-    with open(os.path.join(TAB, "stability.tex"), "w") as f:
+    with open(os.path.join(TAB, "stability.tex"), "w", encoding="utf-8") as f:
         f.write("\n".join(rows) + "\n")
 
 
 def fig_scale():
-    """Synthetic HINs, meta-path A-P-A: construction, projection size, maintenance."""
     sb, sm, sq = read("scale_build"), read("scale_maint"), read("scale_stats")
     if sb is None or sq is None:
         return
@@ -526,4 +539,4 @@ if __name__ == "__main__":
     table_dist()
     table_stability()
     fig_scale()
-    print("done")
+    print(f"done (backend={'pgf' if USE_PGF else 'pdf'})")

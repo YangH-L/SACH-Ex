@@ -40,7 +40,7 @@ algorithms of the extended SACH paper:
 | `tools/convert_hinjava.cpp` | converter for the HIN-JAVA format of the conference version (IMDB, DBLP, Foursquare, PubMed) |
 | `tools/gen_synth.cpp` | synthetic bibliographic HIN generator (author-paper-venue-term) |
 | `tests/test_main.cpp` | randomized correctness tests (static and dynamic, every configuration) |
-| `scripts/*.sh` | experiment scripts; `scripts/plots.py` produces the paper's tables and figures; `scripts/case_study.py` the AMiner case study |
+| `scripts/*.sh` | experiment scripts; `scripts/plots.py` and `scripts/plots_m_extra.py` produce the paper's tables and figures; `scripts/case_study.py` the AMiner case study |
 
 ## Build and test
 
@@ -156,9 +156,8 @@ runs with seeds 7, 8 and 9, which are not included. The scalability data come fr
 of the same experiment. To regenerate the tables, figures and the numbers quoted in the text:
 
 ```bash
-python3 -I scripts/plots_14p.py results_m <paper_dir>    # main-text tables and figures (14-page version)
-python3 -I scripts/plots.py results_m <paper_dir>        # tables and figures of the earlier 16-page layout
-python3 -I scripts/plots_m_extra.py results_m <paper_dir> # supplementary tables of baselines, replay, sensitivity, correlation, latency
+python3 -I scripts/plots.py results_m <paper_dir>         # Tables 2-4, S3-S8 and Figs. 2, 3, S2, S3
+python3 -I scripts/plots_m_extra.py results_m <paper_dir> # Tables S9-S15 (baselines, replay, sensitivity, correlation, latency)
 python3 -I scripts/numbers_m.py results_m                # numbers quoted in the experiments section
 ```
 

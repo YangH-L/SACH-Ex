@@ -4,6 +4,8 @@
 
 SACH-Ex 是 SACH 扩展论文的 C++17 实现。给定一条元路径、一个查询顶点和参数 `k`，算法在该元路径的投影图中寻找最高的显著性阈值，使查询顶点仍属于 `k`-核，并返回它在该核中的连通分量。例如，在“作者—论文—作者”投影中，两位合作发表过论文的作者相邻；`k = 3` 要求社区中的每位作者在社区内至少有三位合作者。程序支持在线搜索和索引查询，也支持在网络结构或顶点显著性发生变化时按批次更新索引。
 
+复现论文图表可以直接从[仓库中的实验结果](#从已有结果生成论文图表)开始。要在自己的网络上运行查询或维护索引，先编译程序，再按下文准备数据。
+
 ## 编译和测试
 
 在仓库根目录使用 GNU Make 和 g++ 9 或更高版本。正确性测试会自行生成小型随机网络，无需下载数据集。
@@ -105,24 +107,22 @@ python3 -I scripts/merge_csv.py "$OUT/maint_merged.csv" "$OUT"/maint_s*.csv
 
 如果只需查看或绘制论文结果，可直接使用仓库内的 [results_m](results_m/)。其中大部分 CSV 按配置汇总，数值列是可用随机种子的均值，`n_seeds` 记录参与汇总的种子数；`maint_raw.csv` 和 `dyn.csv` 保留逐次运行记录。汇总脚本使用种子 7、8、9 的服务器运行结果，可扩展性数据来自更早的一次同设置实验。完整的原始运行目录需另行准备。见 [aggregate_m.py](scripts/aggregate_m.py)。
 
-以下命令在仓库根目录运行，需要 Python 3、NumPy、pandas 和 Matplotlib。16 页版绘图还需要带 PGF 和 `mathpazo` 的 LaTeX 环境及可用的 `pdflatex`。14 页版检测到 `pdflatex` 时采用相同的绘图方式，缺少该命令时会直接输出 PDF。两种版式使用单独的输出目录，因为脚本会写入同名图表。
+以下命令在仓库根目录运行，需要 Python 3、NumPy、pandas 和 Matplotlib。第一次运行时使用新的输出目录，便于核对生成的文件。
 
 ```bash
-# 14 页版正文图表
-python3 -I scripts/plots_14p.py results_m paper-14p
+# 正文表 2–4、图 2–3，以及补充表 S3–S8、图 S2–S3
+python3 -I scripts/plots.py results_m paper-output
 
-# 补充表：外部基线、更新流回放、敏感性、相关性和延迟等
-mkdir -p paper-14p/tables
-python3 -I scripts/plots_m_extra.py results_m paper-14p
-
-# 较早的 16 页版图表
-python3 -I scripts/plots.py results_m paper-16p
+# 补充表 S9–S15，并将这部分分析的统计数值输出到终端
+python3 -I scripts/plots_m_extra.py results_m paper-output
 
 # 输出实验部分引用的统计数值
 python3 -I scripts/numbers_m.py results_m
 ```
 
-图和 LaTeX 表格分别写入所选目录的 `figures/` 和 `tables/`。已有统计输出见 [numbers_m.txt](numbers_m.txt)（实验正文）和 [numbers_extra_m.txt](numbers_extra_m.txt)（补充分析）。若要汇总自己新运行的实验，可用 `python3 -I scripts/summarize.py "$OUT"`。
+第一条命令生成 `paper-output/figures/` 下的四张 PDF 和 `paper-output/tables/` 下的 LaTeX 表格。正文查询图 `query.pdf` 展示六组“数据集—元路径”组合，补充查询图 `query_full.pdf` 展示全部十二组；`maint.pdf` 和 `scale.pdf` 分别展示索引维护和可扩展性结果。脚本检测到 `pdflatex` 时会使用 PGF 和 `mathpazo` 排版，否则使用 Matplotlib 的 PDF 后端。采用 PDF 后端时，脚本会保留输出目录中已有的 `query_full.pdf`。见 [plots.py](scripts/plots.py)。
+
+第二条命令将外部基线、更新流回放、参数敏感性、相关性和延迟等补充表写入同一个 `tables/` 目录。如果单独运行这一步，请先执行 `mkdir -p paper-output/tables`。已有的补充统计输出见 [numbers_extra_m.txt](numbers_extra_m.txt)，第三条命令对应的正文统计见 [numbers_m.txt](numbers_m.txt)。若要汇总自己新运行的实验，可用 `python3 -I scripts/summarize.py "$OUT"`。
 
 ## 服务器复现环境
 
