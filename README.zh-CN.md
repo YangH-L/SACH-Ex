@@ -136,6 +136,6 @@ python3 -I scripts/numbers_m.py results_m
 
 ## 许可证与引用
 
-仓库目前尚未指定许可证。
+SACH-Ex 软件及其随附文档采用 [MIT 许可证](LICENSE)。
 
 Y. Liu, F. Guo, Y. Guo, Y. Zhao, H. Shen, and X. Cheng. *Significant Community Search and Index Maintenance in Dynamic Heterogeneous Information Networks*. 本文是 ICDE 2024 论文 *SACH: Significant-Attributed Community Search in Heterogeneous Information Networks* 的扩展版。

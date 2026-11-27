@@ -172,7 +172,7 @@ and build it and for the changes we made.
 
 ## License
 
-<!-- TODO: choose a license before publishing (e.g. MIT) and add a LICENSE file. -->
+The SACH-Ex software and its accompanying documentation are licensed under the [MIT License](LICENSE).
 
 ## Citation
 
