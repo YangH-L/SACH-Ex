@@ -1,0 +1,57 @@
+== DYN (B<=100, 3 seeds, baseline time incl. delta projection)
+  icp/HSCI over configs where icp finished a seed: 6.5-2048x (n=59), icp never finished: 16
+  B>=10 seed runs with both icp and HSCI rebuild: 109, icp slower than rebuild: 106
+  HSCCI vs icd: configs 75; icd faster 21; ours faster 46 (of which icd partial 5); icd never finished 8 (all-crash 1)
+  icd faster by 1.11-16.0x ; where: [('aminer', 'ins'), ('aminer', 'smix'), ('aminer', 'vins'), ('dblp_full', 'ins'), ('dblp_full', 'smix'), ('dblp_full', 'vins'), ('douban_movie', 'ins'), ('foursquare', 'ins'), ('imdb', 'ins')]
+  deletions (del,vdel) where icd finished: ours faster on all 26 of 26, by 7-2,856x
+  partial icd configs: [{'d': 'imdb', 'op': 'vdel', 'B': 100, 'nok': 2, 'n': 3, 'crash': False}, {'d': 'imdb', 'op': 'smix', 'B': 100, 'nok': 2, 'n': 3, 'crash': True}, {'d': 'foursquare', 'op': 'del', 'B': 10, 'nok': 1, 'n': 3, 'crash': False}, {'d': 'foursquare', 'op': 'smix', 'B': 1, 'nok': 2, 'n': 3, 'crash': False}, {'d': 'foursquare', 'op': 'smix', 'B': 10, 'nok': 2, 'n': 3, 'crash': False}]
+  all-fail icd: [{'d': 'douban_movie', 'op': 'smix', 'B': 100}] (seed-7 row absent from dyn.csv; icd_crash_report.md: seed 7 crashes deterministically)
+  icd never finished without crash: 7 configs, datasets ['foursquare']: [{'op': 'del', 'B': 100}, {'op': 'vins', 'B': 10}, {'op': 'vins', 'B': 100}, {'op': 'vdel', 'B': 1}, {'op': 'vdel', 'B': 10}, {'op': 'vdel', 'B': 100}, {'op': 'smix', 'B': 100}]
+  unfinished seed rows: icd {'timeout_s7_skipped': 14, 'timeout': 12, 'crash': 3}; icp {'timeout_s7_skipped': 32, 'timeout': 21}
+  partial icp configs: [{'d': 'douban_movie', 'op': 'vins', 'B': 100, 'nok': 1, 'n': 3}, {'d': 'imdb', 'op': 'vdel', 'B': 10, 'nok': 2, 'n': 3}, {'d': 'foursquare', 'op': 'del', 'B': 10, 'nok': 1, 'n': 3}]
+== ICP BUILD (3 seeds)
+  douban_movie/A-M-D-M-A:1.199, douban_book/A-B-P-B-A:1.085, yelp/B-U-B:1.276, lastfm/A-U-A:1.090, aminer/A-P-A:1.076, aminer/A-P-A-P-A:1.080, dblp/A-P-A-P-A:1.357, amazon/I-V-I:1.054, imdb/A-M-D-M-A:1.181, pubmed/G-C-G:1.201, dblp_full/A-P-A:0.983, foursquare/U-R-V-R-U:1.282
+  ours faster (ratio>1.005) on 11, range 1.05-1.36; ties 0; slower 1 min 0.983
+== EFFECT2 labels: rows 276 matched 276; non-label cells differing from i-round: 0
+== EFFECT2 (k=8, 17 meta-paths)
+  size HSC/CSH median 0.56 range 0.47-0.82
+  density higher 15, diameter smaller 13 (equal 1), conductance higher(worse) 12
+  TH nonempty 27-100% ; Jaccard(HSC,CSH) 0.47-0.85
+  labels: valid 9; maj higher 7 by 0.3-4.1 pp; lower: [{'d': 'aminer', 'mp': 'A-P-A', 'hm': 0.7778, 'cm': 0.7813}, {'d': 'aminer', 'mp': 'A-P-A-P-A', 'hm': 0.2993, 'cm': 0.3183}]; entropy lower 9/9
+== REPLAY (seed 7; K=64 and all levels; baselines index all levels, reported for B <= 100)
+  amazon_ts B=100 k64: HSCI 313 HSCCI 100 rebuild 2869 ms, speedup 9.17
+  amazon_ts B=100 all: HSCI nan HSCCI nan rebuild nan ms, speedup nan
+  amazon_ts B=1000 k64: HSCI 1486 HSCCI 212 rebuild 2836 ms, speedup 1.91
+  amazon_ts B=1000 all: HSCI 52260 HSCCI 23516 rebuild 51782 ms, speedup 0.99
+  movielens_ts B=100 k64: HSCI 144 HSCCI 26 rebuild 904 ms, speedup 6.29
+  movielens_ts B=100 all: HSCI 8428 HSCCI 4053 rebuild 10785 ms, speedup 1.28
+  movielens_ts B=1000 k64: HSCI 536 HSCCI 115 rebuild 892 ms, speedup 1.66
+  movielens_ts B=1000 all: HSCI 11168 HSCCI 4722 rebuild 10635 ms, speedup 0.95
+== SENS (seed 7; ratio to default, over 3 meta-paths x B in {10,100,1000})
+  rebuild_ratio=0.1: HSCI median 0.97 [0.85,1.06]  HSCCI median 0.99 [0.85,1.23]
+  rebuild_ratio=0.5: HSCI median 0.98 [0.86,1.13]  HSCCI median 0.99 [0.83,1.15]
+  rebuild_ratio=1: HSCI median 1.00 [0.85,1.37]  HSCCI median 0.99 [0.83,1.02]
+  down_budget=0.25: HSCI median 1.00 [0.81,1.27]  HSCCI median 1.01 [0.86,1.71]
+  down_budget=1: HSCI median 0.99 [0.83,1.12]  HSCCI median 0.99 [0.61,1.28]
+  down_budget=2: HSCI median 0.98 [0.88,1.24]  HSCCI median 0.99 [0.63,1.63]
+  bulk_ratio=0.005: HSCI median 1.00 [0.86,1.04]  HSCCI median 0.96 [0.86,1.11]
+  bulk_ratio=0.01: HSCI median 1.01 [0.87,1.19]  HSCCI median 0.98 [0.74,1.23]
+  bulk_ratio=0.05: HSCI median 1.00 [0.88,1.09]  HSCCI median 0.99 [0.81,1.14]
+  large_min=50: HSCI median 1.01 [0.91,1.12]  HSCCI median 1.00 [0.87,1.25]
+  large_min=200: HSCI median 1.00 [0.86,1.50]  HSCCI median 0.95 [0.85,1.79]
+  fallback_ratio=0.8: HSCI median 1.01 [0.81,1.24]  HSCCI median 1.01 [0.85,1.17]
+  fallback_ratio=0.95: HSCI median 0.99 [0.87,1.28]  HSCCI median 1.01 [0.70,1.31]
+  adaptive_batch=0: HSCI median 1.05 [0.87,1.25]  HSCCI median 1.09 [0.72,1.77]
+  predictor (all sensitivity runs, inc+hscci): batches switched 309, no slower than without prediction 272
+  predictor at the default setting only (rebuild_ratio group): switched 17, worthwhile 15
+  sens grid: {('aminer', 'A-P-A'): 300, ('douban_movie', 'A-M-D-M-A'): 300, ('imdb', 'A-M-D-M-A'): 300} B [np.int64(10), np.int64(100), np.int64(1000)] seeds [np.int64(7)]
+  medians of all non-default settings: 0.97-1.05
+== CORR |rho(w, core)| by significance type
+  activity: |rho| 0.28-0.76 (n=9); rho 0.28..0.76; hindeg 0.60..1.00; pdeg 0.32..0.82
+  degree: |rho| 0.30-0.74 (n=11); rho 0.30..0.74; hindeg 1.00..1.00; pdeg 0.31..0.76
+  rating: |rho| 0.02-0.25 (n=11); rho -0.25..0.11; hindeg -0.20..0.11; pdeg -0.26..0.11
+  activity+degree: rho(w,core) 0.28-0.76 (n=20)
+== LATENCY/MEMORY (HSCI maintenance; per-run statistics over all seeds)
+  mixed streams: p95/mean median 1.29 range 1.02-5.31; max/mean max 11.1 (runs 132)
+  peak memory of HSCI maintenance runs (inc is the first mode of each process): 13 MB - 2.66 GB at ('foursquare', 'U-R-V-R-U', 'mix', np.int64(1000))
+  DownProp (runs that lowered at least one value: 265/357): decreases per lowered value avg 1.00-1.21, max 7

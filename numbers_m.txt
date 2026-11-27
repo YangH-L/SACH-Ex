@@ -1,0 +1,89 @@
+/sessions/rcw-01skk86nvaeymcspmyqjypud/mnt/TKDE/TKDE-2026/Sacdh_tkde_m/code/scripts/numbers_m.py:133: PerformanceWarning: indexing past lexsort depth may impact performance.
+  x = inc.loc[(d, mp)]
+/sessions/rcw-01skk86nvaeymcspmyqjypud/mnt/TKDE/TKDE-2026/Sacdh_tkde_m/code/scripts/numbers_m.py:133: PerformanceWarning: indexing past lexsort depth may impact performance.
+  x = inc.loc[(d, mp)]
+== EFFECT (k=8, representative meta-paths)
+  min signif ('douban_movie', 'A-M-D-M-A'): HSC 3.566  CSH 1.458
+  min signif ('douban_book', 'A-B-P-B-A'): HSC 3.939  CSH 1.036
+  min signif ('lastfm', 'A-U-A'): HSC 3325.590  CSH 1.000
+  >med: HSC>=CSH on all rows: True ; median HSC 84.6 CSH 49.9
+  size HSC/CSH: median 0.55 range 0.47–0.82 ; HSC >= 1000 on 10/12
+  top-10 cov: max excl. Amazon 2.5% (at ('douban_movie', 'A-M-D-M-A')); Amazon 48.5% ; top-100 range 0-100%
+== QUERY
+  HSCI per query: 0.103 us – 0.220 ms ; ns/member median 2.69
+  big answers k=8: sizes 47,545–456,341 ns/member 0.18–0.69
+   aminer A-P-A-P-A: 68,065 members 0.18 ns; foursquare U-R-V-R-U: 57,607 members 0.69 ns; dblp_full A-P-A: 47,545 members 0.30 ns; dblp_full A-P-A-P-A: 456,341 members 0.31 ns
+  HSCCI_F/HSCI median 4109x ; HSCCI_F max 4.37 s at ('dblp_full', 'A-P-A-P-A', np.int64(8)) size 456,341
+  HSCCI_F/HSCCI_M median 5.7x
+  HSCQ/HSCAQ median 3.2x ; Basic/HSCQ median 2.1x max 760x at ('douban_book', 'B-A-B', np.int64(4))
+  AMiner A-P-A k>=16: HSCQ 93–93 ms, HSCCI_F 0.050–0.287 ms, HSCI max 2.593 us
+  query mismatches total: 0.0
+== BUILD (full levels; peel budget 300 s)
+  meta-paths 31; peel finished 19 (UF faster on all: True); not finished 12, UF 2.2–370.3 s
+  UF speedup max 413x
+   douban_movie: A-M-A:237.4, A-M-D-M-A:413.2, M-A-M:289.3, M-D-M:4.9
+   aminer: A-P-A:1.2, A-P-A-P-A:2.5
+   dblp: A-P-A:1.8, A-P-A-P-A:3.6
+== BUILD K=64: max total medium HINs 22.6 s at ('aminer', 'A-P-R-P-A')
+  dblp_full A-P-A-P-A: total 134.1 s, sigma share 42%, forest share 52%
+  sigma/forest shares over all: sigma 25–47% forest 8–63%
+== SIZE (K=64)
+  HSCI/HSCCI median 2.30 max 13.5 at ('dblp', 'A-P-C-P-A'); HSCCI>HSCI on 6
+  HSCI>EP on 16/31, max 3.4 at ('douban_book', 'B-A-B'); HSCI/EP median 1.01
+  DBLP-S A-P-C-P-A: HSCI 7.2 MB, EP 148 MB
+  HSCCI<EP on 21, median ratio 0.37
+  totals of the two runs where same config (full levels<=64): max rel diff 8% over 7 ; per pair douban_movie/A-M-A:8%, douban_movie/M-D-M:2%, aminer/A-P-A:3%, dblp/A-P-A:5%, amazon/I-V-I:1%, amazon/I-V-I-V-I:1%, imdb/A-M-A:1%
+== MAINT
+  aminer A-P-A B=1 per HIN update: proj.edges by op {'ins': np.float64(3.9), 'del': np.float64(2.5), 'wgt': np.float64(0.0), 'vins': np.float64(2.8), 'vdel': np.float64(1.7), 'mix': np.float64(2.9)} ; sigma by op {'ins': np.float64(5.1), 'del': np.float64(3.7), 'wgt': np.float64(4.1), 'vins': np.float64(3.8), 'vdel': np.float64(3.1), 'mix': np.float64(5.6)}
+   single (5 types): HSCI 2.9–26.8  HSCCI 32.5–16243.7
+   comp/inc 1.3–9.9 over 12
+   B=10: HSCI faster on 6/6, HSCCI faster on 6/6
+   B=100: HSCI faster on 6/6, HSCCI faster on 6/6
+   B=1000: HSCI faster on 6/6, HSCCI faster on 6/6
+   worst slowdown any type: HSCI 0.97 HSCCI 0.79
+  douban_movie A-M-D-M-A B=1 per HIN update: proj.edges by op {'ins': np.float64(29.7), 'del': np.float64(30.8), 'wgt': np.float64(0.0), 'vins': np.float64(13.5), 'vdel': np.float64(11.4), 'mix': np.float64(13.8)} ; sigma by op {'ins': np.float64(273.3), 'del': np.float64(315.3), 'wgt': np.float64(157.8), 'vins': np.float64(112.8), 'vdel': np.float64(84.6), 'mix': np.float64(150.4)}
+   single (5 types): HSCI 2.0–15.2  HSCCI 3.6–54.3
+   comp/inc 3.3–37.7 over 12
+   B=10: HSCI faster on 2/6, HSCCI faster on 4/6
+   B=100: HSCI faster on 0/6, HSCCI faster on 1/6
+   B=1000: HSCI faster on 1/6, HSCCI faster on 1/6
+   worst slowdown any type: HSCI 1.36 HSCCI 1.44
+  AMiner A-P-A del B=1: HSCI 12.48 ms, HSCCI 11.3 us, rebuild HSCI 334 ms
+  CompRe/HSCI over all comp configs: 1.3–37.7 (n=24)
+  Douban AMDMA mix B=100 sigma changes 22,471 of 207,613
+  amp (mix B=1) 1.5–116.4
+  single mixed: HSCI 4.1–13.7  HSCCI 7.9–168.9
+  single, 5 types (Table single): HSCI 1.39–407.74 median 6.8 (n=45) argmin ('pubmed', 'G-C-G', 'vdel') argmax ('imdb', 'A-M-D-M-A', 'del')
+                                  HSCCI 1.31–16243.69 median 43.4 argmin ('pubmed', 'G-C-G', 'vdel') argmax ('aminer', 'A-P-A', 'wgt')
+  single incl. mix: HSCI median 7.4, HSCCI median 43.5 (n=56)
+  PubMed vdel B=1 proj. edges per vertex deletion 246 (per HIN edge change 10.0)
+  forest share B=1 mixed 68–97%
+  Foursquare mix: HSCI 9.16–92.17 s, HSCCI 0.28–48.50 s ; rebuild 72.5–107.5 s, rebuild_c 33.7–47.6 s
+  crossover HSCI mix: rebuild wins when pct >= 0.59% (min over losses) ; maint wins up to 1.00% (max over wins)
+   losses with pct below max win: 1; wins with pct above min loss: 2
+   ties (0.995-1.005): []
+   overlap region losses: [{'d': 'pubmed', 'mp': 'G-C-G', 'B': 10, 'pct': 0.59, 'sh': 0.923}]
+   overlap region wins: [{'d': 'aminer', 'mp': 'A-P-A', 'B': 1000, 'pct': 0.935, 'sh': 1.053}, {'d': 'foursquare', 'mp': 'U-R-V-R-U', 'B': 1000, 'pct': 1.004, 'sh': 1.166}]
+  worst mixed: HSCI 1.27 at ('yelp', 'B-U-B', np.int64(1000)) ; HSCCI 1.36 at ('yelp', 'B-U-B', np.int64(1000))
+  worst any type: HSCI 1.36 at ('douban_movie', 'A-M-D-M-A', 'vdel', np.int64(1000)) ; HSCCI 1.44 at ('douban_movie', 'A-M-D-M-A', 'vdel', np.int64(1000))
+== ABLATION
+  B=1 del no-fast/full 1.5–8.6
+  B=1 ins+mix LastFM/IMDB no-fast/full 2.0–5.5
+  B=1 anc/full 0.9–20.0 ; tree/full 1.1–20.2
+  B=10 no-fast,anc on non-del: max |r-1| 42% ; del/tree max ratio 4.1
+  B=10 ratios: {('aminer', 'A-P-A', 'del'): {'nocert_r': 2.52, 'inc_full_r': 2.55, 'tree_r': 2.51}, ('aminer', 'A-P-A', 'ins'): {'nocert_r': 1.16, 'inc_full_r': 1.18, 'tree_r': 1.19}, ('aminer', 'A-P-A', 'mix'): {'nocert_r': 1.16, 'inc_full_r': 1.11, 'tree_r': 1.13}, ('aminer', 'A-P-A', 'wgt'): {'nocert_r': 0.99, 'inc_full_r': 1.11, 'tree_r': 1.11}, ('douban_movie', 'A-M-D-M-A', 'del'): {'nocert_r': 0.93, 'inc_full_r': 0.84, 'tree_r': 1.2}, ('douban_movie', 'A-M-D-M-A', 'ins'): {'nocert_r': 0.91, 'inc_full_r': 0.81, 'tree_r': 2.44}, ('douban_movie', 'A-M-D-M-A', 'mix'): {'nocert_r': 0.92, 'inc_full_r': 0.83, 'tree_r': 2.29}, ('douban_movie', 'A-M-D-M-A', 'wgt'): {'nocert_r': 0.98, 'inc_full_r': 1.02, 'tree_r': 2.51}, ('imdb', 'A-M-D-M-A', 'del'): {'nocert_r': 2.83, 'inc_full_r': 4.1, 'tree_r': 4.04}, ('imdb', 'A-M-D-M-A', 'ins'): {'nocert_r': 1.09, 'inc_full_r': 1.17, 'tree_r': 1.19}, ('imdb', 'A-M-D-M-A', 'mix'): {'nocert_r': 1.12, 'inc_full_r': 1.34, 'tree_r': 1.44}, ('imdb', 'A-M-D-M-A', 'wgt'): {'nocert_r': 0.94, 'inc_full_r': 1.26, 'tree_r': 1.13}, ('lastfm', 'A-U-A', 'del'): {'nocert_r': 1.07, 'inc_full_r': 0.92, 'tree_r': 1.25}, ('lastfm', 'A-U-A', 'ins'): {'nocert_r': 1.42, 'inc_full_r': 1.39, 'tree_r': 2.22}, ('lastfm', 'A-U-A', 'mix'): {'nocert_r': 0.85, 'inc_full_r': 0.76, 'tree_r': 1.08}, ('lastfm', 'A-U-A', 'wgt'): {'nocert_r': 0.94, 'inc_full_r': 0.95, 'tree_r': 1.14}}
+== DIST
+  douban_movie: >med HSC 85 CSH 50
+  aminer: >med HSC 54 CSH 46
+  imdb: >med HSC 95 CSH 80
+  douban_movie[ind]: >med HSC 81 CSH 50
+  aminer[ind]: >med HSC 67 CSH 50
+  imdb[ind]: >med HSC 84 CSH 50
+  douban_movie[corr]: >med HSC 89 CSH 56
+  aminer[corr]: >med HSC 76 CSH 59
+  imdb[corr]: >med HSC 98 CSH 80
+  douban_movie[anti]: >med HSC 61 CSH 44
+  aminer[anti]: >med HSC 57 CSH 41
+  imdb[anti]: >med HSC 33 CSH 20
+  B=1 HSCI rebuild/inc 4.4–21.1 ; HSCCI rebuild_c/hscci 5.0–126.1
+  dist_maint runs: 24 streams

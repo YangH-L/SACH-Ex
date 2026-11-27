@@ -1,0 +1,6 @@
+bin/
+tests/test_main
+third_party/DynamicICS/
+*.o
+*.a
+__pycache__/
